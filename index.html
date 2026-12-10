@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WinG-HMR: Windowed Graph Attention for Multi-Person Human Mesh Recovery</title>
+  <meta name="description" content="WinG-HMR: Modeling Inter-Person Relationships via Windowed Graph Attention for Human Mesh Recovery from Monocular Videos. Accepted to Neurocomputing." />
+  <meta property="og:title" content="WinG-HMR: Multi-Person Human Mesh Recovery from Monocular Videos" />
+  <meta property="og:description" content="Joint multi-person 3D human mesh recovery using Windowed Graph Attention and Inter-Person Root Distance loss. Accepted to Neurocomputing." />
+  <meta property="og:image" content="static/images/teaser_alt.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="static/css/style.css" />
+</head>
+<body>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="container hero-container">
+      <div class="venue-badge">
+        Accepted to Neurocomputing (Elsevier)
+      </div>
+
+      <h1 class="hero-title">
+        <span class="highlight">WinG-HMR:</span> Modeling Inter-Person Relationships via Windowed Graph Attention for Human Mesh Recovery from Monocular Videos
+      </h1>
+
+      <div class="authors">
+        <span class="author-item"><a href="mailto:jorge.pueyo@upc.edu">Jorge Pueyo</a><sup>1</sup></span>
+        <span class="author-item"><a href="mailto:albert.mosella@upc.edu">Albert Mosella-Montoro</a><sup>1</sup></span>
+        <span class="author-item"><a href="mailto:j.ruiz@upc.edu">Javier Ruiz-Hidalgo</a><sup>1</sup></span>
+      </div>
+
+      <p class="affiliation">
+        <sup>1</sup>Universitat Polit&egrave;cnica de Catalunya (UPC), Department of Signal Theory and Communications, Barcelona, Spain
+      </p>
+
+      <div class="logo-row">
+        <img src="static/images/upc_logo_wide.svg" alt="Universitat Politècnica de Catalunya - BarcelonaTech" class="upc-logo-wide" />
+      </div>
+
+      <div class="action-buttons">
+        <a href="static/WinG-HMR_paper.pdf" class="btn btn-primary" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Paper (PDF)
+        </a>
+        <a href="https://github.com/imatge-upc/Multi-GVHMR" class="btn" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          Code (GitHub)
+        </a>
+        <a href="#overview" class="btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Overview Video
+        </a>
+        <a href="#qualitative" class="btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Qualitative Results
+        </a>
+        <a href="#bibtex" class="btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+          BibTeX
+        </a>
+      </div>
+
+      <!-- TL;DR Callout -->
+      <div class="tldr-callout">
+        <p>
+          <span class="tldr-label">TL;DR</span> &mdash; We present <strong>WinG-HMR</strong>, a joint multi-person 3D human mesh recovery framework for monocular videos. By combining a <strong>Windowed Graph Attention</strong> pathway with a temporal transformer and an <strong>Inter-Person Root Distance</strong> loss, we reduce inter-person positioning error by <strong>30.3%</strong> and mesh interpenetration by <strong>35.0%</strong> while achieving SOTA accuracy across BEDLAM, 3DPW, and MuPoTS-3D.
+        </p>
+      </div>
+
+      <!-- Interactive Studio 3D Hero Teaser -->
+      <div id="hero-viewer-3d" class="v3d-card">
+        <div class="v3d-canvas-host"></div>
+
+        <!-- Synced PiP Input Video -->
+        <div class="v3d-pip">
+          <video muted loop playsinline preload="metadata"></video>
+        </div>
+
+        <!-- Subtle Orbit Hint -->
+        <div class="v3d-hint">Drag to orbit &middot; Scroll to zoom</div>
+
+        <!-- Loading Overlay -->
+        <div class="v3d-loading">
+          <div class="v3d-spinner"></div>
+          <span>Loading interactive 3D meshes&hellip;</span>
+        </div>
+
+        <!-- Floating Studio Control Bar -->
+        <div class="v3d-controls">
+          <button class="v3d-icon-btn" data-v3d="play" type="button" aria-label="Pause"></button>
+          <input class="v3d-scrubber" data-v3d="scrubber" type="range" min="0" max="214" value="0" aria-label="Timeline" />
+          <span class="v3d-time" data-v3d="time">0:00 / 0:07</span>
+          <span class="v3d-sep"></span>
+          <button class="v3d-pill-btn" data-v3d="speed" type="button" title="Playback speed">1&times;</button>
+          <span class="v3d-sep"></span>
+          <div class="v3d-cam-group">
+            <button class="v3d-pill-btn active" data-v3d-cam="elevated" type="button">Elevated</button>
+            <button class="v3d-pill-btn" data-v3d-cam="front" type="button">Front</button>
+            <button class="v3d-pill-btn" data-v3d-cam="side" type="button">Side</button>
+            <button class="v3d-pill-btn" data-v3d-cam="top" type="button">Top</button>
+          </div>
+          <span class="v3d-sep"></span>
+          <button class="v3d-pill-btn active" data-v3d="pip" type="button" title="Toggle input video">Video</button>
+        </div>
+      </div>
+
+      <!-- Headline Metrics -->
+      <div class="stats-strip">
+        <div class="stat-card">
+          <div class="stat-value">&minus;30.3%</div>
+          <div class="stat-label">Inter-Person Root Distance Error</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">&minus;35.0%</div>
+          <div class="stat-label">Mean Mesh Interpenetration</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">SOTA</div>
+          <div class="stat-label">Across BEDLAM, 3DPW &amp; MuPoTS-3D</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Abstract & Main Contributions -->
+  <section id="abstract" class="section section-alt">
+    <div class="container-narrow">
+      <div class="section-header">
+        <h2 class="section-title">Abstract</h2>
+      </div>
+      <p class="abstract-text">
+        Human Mesh Recovery (HMR) for multiple people in videos often suffers from inconsistent global trajectories and occlusion artifacts when subjects are processed in isolation. To overcome these limitations, we present <strong>WinG-HMR</strong>, a novel framework that processes all individuals jointly to exploit essential inter-person spatial context and temporal continuity. Our architecture features two parallel pathways: a temporal transformer encoder that maintains motion consistency for each subject, and a multi-person <strong>Windowed Graph Attention</strong> mechanism that captures both intra-frame and inter-frame relationships between people. In addition, we introduce an <strong>Inter-Person Root Distance (IPRD) loss</strong> to enforce spatial consistency and prevent relative trajectory drift over time, together with two new evaluation metrics that assess scene-level reconstruction quality: <strong>Multi-Person Procrustes-Aligned MPJPE (MP-PA-MPJPE)</strong> and <strong>Inter-Person Root Distance Error (IPRDE)</strong>. Extensive experiments on standard datasets show that WinG-HMR achieves state-of-the-art performance on both single-person and multi-person metrics, reducing the IPRDE by up to 30.3% and mesh interpenetration by 35.0% compared to the best existing methods, leading to highly consistent and physically plausible scene reconstructions.
+      </p>
+
+      <h3 class="subsection-title">Main Contributions</h3>
+      <div class="contributions-grid">
+        <div class="contrib-card">
+          <div class="contrib-num">01</div>
+          <h4>Windowed Graph Attention</h4>
+          <p>Models explicit person-to-person tokens across a local temporal window, connecting intra-frame and inter-frame neighbors to disambiguate occlusions and depth ordering.</p>
+        </div>
+        <div class="contrib-card">
+          <div class="contrib-num">02</div>
+          <h4>Inter-Person Root Distance Loss</h4>
+          <p>Supervises pairwise root-joint distances between all subjects in each frame, preventing independent trajectory drift across long video sequences.</p>
+        </div>
+        <div class="contrib-card">
+          <div class="contrib-num">03</div>
+          <h4>Scene-Level Multi-Person Metrics</h4>
+          <p>Introduces MP-PA-MPJPE and IPRDE alongside mesh interpenetration to evaluate holistic multi-person 3D scene fidelity beyond isolated per-person metrics.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Overview Video -->
+  <section id="overview" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Overview</h2>
+      </div>
+      <div class="video-frame">
+        <video controls preload="metadata" playsinline>
+          <source src="static/videos/overview.mp4" type="video/mp4" />
+          Your browser does not support HTML5 video.
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method Section -->
+  <section id="method" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Method</h2>
+      </div>
+
+      <!-- Architecture Figure + Pipeline Steps -->
+      <div class="method-figure" data-lightbox>
+        <img src="static/images/architecture_final.png" alt="WinG-HMR Pipeline Architecture" />
+      </div>
+
+      <div class="pipeline-grid">
+        <div class="pipeline-step">
+          <div class="pipeline-badge">Stage 1</div>
+          <h4>Perception Module</h4>
+          <p>Detects (RF-DETR) and tracks (SAM 2) every person across the video, extracting image features, 2D keypoints (ViTPose), CLIFF bounding boxes, and camera rotations fused into unified frame-person tokens.</p>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-badge">Stage 2</div>
+          <h4>Inter-Person Interaction Module</h4>
+          <p>Refines frame-person tokens through two parallel pathways: our <strong>Windowed Graph Attention</strong> for multi-person spatial context and a <strong>RoPE temporal encoder</strong> for smooth per-subject motion.</p>
+        </div>
+        <div class="pipeline-step">
+          <div class="pipeline-badge">Stage 3</div>
+          <h4>Regression &amp; Postprocessing</h4>
+          <p>Decodes SMPL-X body pose, shape, global orientation, camera translation, and stationary joint probabilities used to refine global trajectories and mitigate foot-skating.</p>
+        </div>
+      </div>
+
+      <!-- Subsection: Windowed Graph Attention -->
+      <div class="method-subsection">
+        <h3 class="subsection-title">Windowed Graph Attention</h3>
+        <div class="wga-card">
+          <div class="wga-figure" data-lightbox>
+            <img src="static/images/graph_attn.png" alt="Windowed Graph Attention mechanism" />
+          </div>
+          <div class="wga-details">
+            <div class="wga-item">
+              <span class="edge-dot edge-intra"></span>
+              <div>
+                <h4>Intra-Frame Connections</h4>
+                <p>Each person token attends to every other person detected in the same frame, providing spatial context to resolve depth ordering and partial occlusions.</p>
+              </div>
+            </div>
+            <div class="wga-item">
+              <span class="edge-dot edge-inter"></span>
+              <div>
+                <h4>Inter-Frame Connections (Window <em>N</em> = 5)</h4>
+                <p>Each token attends to all people within a local temporal window centered at frame <em>l</em>, reinforcing identity continuity and coherent multi-person motion across frames.</p>
+              </div>
+            </div>
+            <div class="wga-item">
+              <span class="edge-dot edge-mask"></span>
+              <div>
+                <h4>Dynamic Graph Masking</h4>
+                <p>Missing detections are masked out from all edges so the graph adapts seamlessly as people enter and leave the scene, built once per sequence and shared across all 8 layers.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Qualitative Results Section -->
+  <section id="qualitative" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Qualitative Results</h2>
+      </div>
+
+      <!-- 1. Qualitative Results Reel -->
+      <div class="qual-block">
+        <div class="video-frame">
+          <video controls preload="metadata" playsinline>
+            <source src="static/videos/qualitative_reel.mp4" type="video/mp4" />
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+      </div>
+
+      <!-- 2. Reprojected Meshes (Full-Width Slider) -->
+      <div class="qual-block">
+        <h3 class="subsection-title">Reprojected Meshes</h3>
+        <div class="video-slider" id="reprojected-slider">
+          <div class="slider-viewport">
+            <div class="slider-slide active">
+              <video controls loop muted playsinline preload="metadata">
+                <source src="static/videos/doncic_overlay.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <div class="slider-slide">
+              <video controls loop muted playsinline preload="metadata">
+                <source src="static/videos/dance_overlay.mp4" type="video/mp4" />
+              </video>
+            </div>
+          </div>
+
+          <button class="slider-arrow slider-prev" type="button" aria-label="Previous video">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button class="slider-arrow slider-next" type="button" aria-label="Next video">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <div class="slider-dots" role="tablist" aria-label="Select reprojected video">
+            <button class="slider-dot active" type="button" data-slide-to="0" aria-label="Video 1"></button>
+            <button class="slider-dot" type="button" data-slide-to="1" aria-label="Video 2"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 3D Comparisons -->
+      <div id="comparisons" class="qual-block">
+        <h3 class="subsection-title">3D Comparisons</h3>
+
+        <div class="tabs" data-tab-group="scene-comp">
+          <button class="tab-btn active" data-tab-target="scene-doncic">Basketball</button>
+          <button class="tab-btn" data-tab-target="scene-workers">Dance</button>
+        </div>
+
+        <!-- Scene 1: Basketball -->
+        <div id="scene-doncic" class="tab-panel active sync-comparison-wrapper" data-tab-panel="scene-comp">
+          <div class="sync-toolbar sync-toolbar-centered">
+            <div class="sync-controls">
+              <button class="ctrl-btn" data-sync-action="toggle">Pause All</button>
+              <button class="ctrl-btn" data-sync-action="restart">Restart</button>
+              <button class="ctrl-btn" data-sync-speed="0.5">0.5&times;</button>
+              <button class="ctrl-btn active" data-sync-speed="1">1&times;</button>
+            </div>
+          </div>
+
+          <div class="comparison-grid">
+            <div class="comparison-card ours">
+              <video autoplay loop muted playsinline preload="metadata">
+                <source src="static/videos/doncic_ours.mp4" type="video/mp4" />
+              </video>
+              <div class="comparison-label">
+                <span>WinG-HMR (Ours)</span>
+              </div>
+            </div>
+            <div class="comparison-card">
+              <video autoplay loop muted playsinline preload="metadata">
+                <source src="static/videos/doncic_gv.mp4" type="video/mp4" />
+              </video>
+              <div class="comparison-label">
+                <span>GVHMR</span>
+              </div>
+            </div>
+            <div class="comparison-card">
+              <video autoplay loop muted playsinline preload="metadata">
+                <source src="static/videos/doncic_mhr.mp4" type="video/mp4" />
+              </video>
+              <div class="comparison-label">
+                <span>Multi-HMR</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scene 2: Dance (Workers) -->
+        <div id="scene-workers" class="tab-panel sync-comparison-wrapper" data-tab-panel="scene-comp">
+          <div class="sync-toolbar sync-toolbar-centered">
+            <div class="sync-controls">
+              <button class="ctrl-btn" data-sync-action="toggle">Play All</button>
+              <button class="ctrl-btn" data-sync-action="restart">Restart</button>
+              <button class="ctrl-btn" data-sync-speed="0.5">0.5&times;</button>
+              <button class="ctrl-btn active" data-sync-speed="1">1&times;</button>
+            </div>
+          </div>
+
+          <div class="comparison-grid">
+            <div class="comparison-card ours">
+              <video loop muted playsinline preload="metadata">
+                <source src="static/videos/workers_ours.mp4" type="video/mp4" />
+              </video>
+              <div class="comparison-label">
+                <span>WinG-HMR (Ours)</span>
+              </div>
+            </div>
+            <div class="comparison-card">
+              <video loop muted playsinline preload="metadata">
+                <source src="static/videos/workers_gv.mp4" type="video/mp4" />
+              </video>
+              <div class="comparison-label">
+                <span>GVHMR</span>
+              </div>
+            </div>
+            <div class="comparison-card">
+              <video loop muted playsinline preload="metadata">
+                <source src="static/videos/workers_mhr.mp4" type="video/mp4" />
+              </video>
+              <div class="comparison-label">
+                <span>Multi-HMR</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quantitative Results Section -->
+  <section id="results" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Quantitative Results</h2>
+        <p class="section-subtitle">
+          State-of-the-art performance across BEDLAM, 3DPW, and MuPoTS-3D on both single-person and multi-person metrics (mean &plusmn; std over 4 seeds for GVHMR and WinG-HMR).
+        </p>
+      </div>
+
+      <div class="tabs" data-tab-group="quant-tables">
+        <button class="tab-btn active" data-tab-target="tab-bedlam">BEDLAM</button>
+        <button class="tab-btn" data-tab-target="tab-3dpw">3DPW</button>
+        <button class="tab-btn" data-tab-target="tab-mupots">MuPoTS-3D</button>
+      </div>
+
+      <!-- BEDLAM Table -->
+      <div id="tab-bedlam" class="tab-panel active" data-tab-panel="quant-tables">
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th rowspan="2">Method</th>
+                <th colspan="4">Single-Person</th>
+                <th colspan="2">Multi-Person</th>
+              </tr>
+              <tr>
+                <th>PVE &darr;</th>
+                <th>MPJPE &darr;</th>
+                <th>PA-MPJPE &darr;</th>
+                <th>Accel &darr;</th>
+                <th>MP-PA-MPJPE &darr;</th>
+                <th>IPRDE &darr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>ROMP</td><td>68.8</td><td>67.4</td><td>49.1</td><td>6.6</td><td>141.7</td><td>123.2</td></tr>
+              <tr><td>Multi-HMR</td><td>61.1</td><td>62.4</td><td>34.2</td><td>5.9</td><td class="r3">122.2</td><td class="r2">106.1</td></tr>
+              <tr><td>SAT-HMR</td><td class="r1">56.3</td><td>61.2</td><td class="r3">32.8</td><td>5.8</td><td>130.5</td><td>113.8</td></tr>
+              <tr><td>CoordFormer</td><td>114.2</td><td>89.3</td><td>66.5</td><td>8.9</td><td>165.9</td><td>132.1</td></tr>
+              <tr><td>STAF</td><td>102.8</td><td>85.3</td><td>59.6</td><td>8.8</td><td>148.0</td><td>124.6</td></tr>
+              <tr><td>PromptHMR</td><td class="r3">57.4</td><td class="r3">60.1</td><td class="r2">32.2</td><td class="r3">5.6</td><td class="r2">120.7</td><td class="r3">106.4</td></tr>
+              <tr><td>GVHMR</td><td>58.1<span class="std">&plusmn;0.4</span></td><td class="r2">56.0<span class="std">&plusmn;0.7</span></td><td>33.6<span class="std">&plusmn;0.2</span></td><td class="r2">3.3<span class="std">&plusmn;0.2</span></td><td>125.3<span class="std">&plusmn;1.9</span></td><td>108.1<span class="std">&plusmn;2.1</span></td></tr>
+              <tr class="ours-row"><td>WinG-HMR (Ours)</td><td class="r2">57.3<span class="std">&plusmn;0.5</span></td><td class="r1">53.3<span class="std">&plusmn;0.5</span></td><td class="r1">30.8<span class="std">&plusmn;0.3</span></td><td class="r1">2.9<span class="std">&plusmn;0.1</span></td><td class="r1">103.2<span class="std">&plusmn;1.1</span></td><td class="r1">73.9<span class="std">&plusmn;0.8</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3DPW Table -->
+      <div id="tab-3dpw" class="tab-panel" data-tab-panel="quant-tables">
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th rowspan="2">Method</th>
+                <th colspan="4">Single-Person</th>
+                <th colspan="2">Multi-Person</th>
+              </tr>
+              <tr>
+                <th>PVE &darr;</th>
+                <th>MPJPE &darr;</th>
+                <th>PA-MPJPE &darr;</th>
+                <th>Accel &darr;</th>
+                <th>MP-PA-MPJPE &darr;</th>
+                <th>IPRDE &darr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>ROMP</td><td>93.4</td><td>76.6</td><td>47.3</td><td>7.7</td><td>126.8</td><td>111.1</td></tr>
+              <tr><td>Multi-HMR</td><td>75.9</td><td>61.4</td><td>41.9</td><td>7.5</td><td class="r3">122.9</td><td class="r2">101.8</td></tr>
+              <tr><td>SAT-HMR</td><td>73.7</td><td>63.6</td><td>41.6</td><td class="r3">7.1</td><td>126.4</td><td>107.4</td></tr>
+              <tr><td>CoordFormer</td><td>94.4</td><td>79.4</td><td>52.5</td><td>9.6</td><td>146.2</td><td>124.4</td></tr>
+              <tr><td>STAF</td><td>95.3</td><td>80.6</td><td>48.0</td><td>8.2</td><td>139.3</td><td>117.0</td></tr>
+              <tr><td>HFAT-HMR</td><td>73.5</td><td>63.0</td><td>39.4</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+              <tr><td>PromptHMR</td><td class="r3">69.4</td><td class="r3">58.7</td><td class="r3">36.6</td><td class="r2">6.8</td><td class="r2">118.8</td><td class="r3">104.3</td></tr>
+              <tr><td>GVHMR</td><td class="r2">67.4<span class="std">&plusmn;0.6</span></td><td class="r1">55.3<span class="std">&plusmn;0.4</span></td><td class="r2">35.9<span class="std">&plusmn;0.3</span></td><td class="r1">5.1<span class="std">&plusmn;0.1</span></td><td>130.9<span class="std">&plusmn;1.5</span></td><td>109.1<span class="std">&plusmn;1.1</span></td></tr>
+              <tr class="ours-row"><td>WinG-HMR (Ours)</td><td class="r1">64.9<span class="std">&plusmn;0.4</span></td><td class="r2">56.7<span class="std">&plusmn;0.5</span></td><td class="r1">34.4<span class="std">&plusmn;0.2</span></td><td class="r1">5.1<span class="std">&plusmn;0.1</span></td><td class="r1">102.8<span class="std">&plusmn;0.8</span></td><td class="r1">76.1<span class="std">&plusmn;0.7</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MuPoTS-3D Table -->
+      <div id="tab-mupots" class="tab-panel" data-tab-panel="quant-tables">
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th rowspan="2">Method</th>
+                <th colspan="3">Single-Person</th>
+                <th colspan="3">Multi-Person</th>
+              </tr>
+              <tr>
+                <th>MPJPE &darr;</th>
+                <th>PA-MPJPE &darr;</th>
+                <th>Accel &darr;</th>
+                <th>MP-PA-MPJPE &darr;</th>
+                <th>IPRDE &darr;</th>
+                <th>Mean Penetration &darr;</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>ROMP</td><td>92.8</td><td>58.9</td><td>8.8</td><td>165.2</td><td>140.3</td><td>16.1</td></tr>
+              <tr><td>Multi-HMR</td><td class="r2">86.2</td><td>55.6</td><td class="r3">8.2</td><td class="r3">154.2</td><td class="r2">128.6</td><td class="r3">14.9</td></tr>
+              <tr><td>SAT-HMR</td><td>87.6</td><td class="r3">54.2</td><td>8.3</td><td>158.1</td><td>134.7</td><td class="r2">14.3</td></tr>
+              <tr><td>CoordFormer</td><td>99.4</td><td>67.1</td><td>9.1</td><td>177.6</td><td>148.2</td><td>16.8</td></tr>
+              <tr><td>STAF</td><td>98.5</td><td>63.4</td><td>9.1</td><td>175.9</td><td>143.3</td><td>21.7</td></tr>
+              <tr><td>PromptHMR</td><td class="r3">87.0</td><td class="r2">53.6</td><td>8.3</td><td>159.4</td><td>139.2</td><td>15.9</td></tr>
+              <tr><td>GVHMR</td><td>89.2<span class="std">&plusmn;0.2</span></td><td>55.0<span class="std">&plusmn;0.3</span></td><td class="r2">6.2<span class="std">&plusmn;0.2</span></td><td class="r2">151.5<span class="std">&plusmn;1.4</span></td><td class="r3">131.8<span class="std">&plusmn;2.0</span></td><td>16.3<span class="std">&plusmn;0.5</span></td></tr>
+              <tr class="ours-row"><td>WinG-HMR (Ours)</td><td class="r1">85.6<span class="std">&plusmn;0.5</span></td><td class="r1">51.2<span class="std">&plusmn;0.5</span></td><td class="r1">5.9<span class="std">&plusmn;0.1</span></td><td class="r1">144.5<span class="std">&plusmn;1.8</span></td><td class="r1">115.8<span class="std">&plusmn;0.9</span></td><td class="r1">9.3<span class="std">&plusmn;0.2</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="rank-legend">
+        <span><span class="legend-chip r1">Best</span></span>
+        <span><span class="legend-chip r2">Second</span></span>
+        <span><span class="legend-chip r3">Third</span></span>
+        <span>All position/penetration metrics in mm; Accel in m/s&sup2;. Lower is better (&darr;).</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- BibTeX & Acknowledgments -->
+  <section id="bibtex" class="section">
+    <div class="container-narrow">
+      <div class="section-header">
+        <h2 class="section-title">BibTeX</h2>
+        <p class="section-subtitle">
+          If you find WinG-HMR useful in your research, please consider citing our paper:
+        </p>
+      </div>
+
+      <div class="bibtex-box">
+        <button id="copy-bibtex-btn" class="copy-btn">Copy BibTeX</button>
+<pre id="bibtex-code" style="margin:0;">@article{pueyo2026winghmr,
+  title     = {WinG-HMR: Modeling Inter-Person Relationships via Windowed Graph Attention for Human Mesh Recovery from Monocular Videos},
+  author    = {Pueyo, Jorge and Mosella-Montoro, Albert and Ruiz-Hidalgo, Javier},
+  journal   = {Neurocomputing},
+  year      = {2026},
+  publisher = {Elsevier}
+}</pre>
+      </div>
+
+      <p class="ack-text">
+        <strong>Acknowledgments:</strong> This work was developed as part of PID2024-161868OB-I00 [C3DRUM] research project funded by MCIN/AEI 10.13039/501100011033 and FEDER, EU. This research is also supported by the AGAUR FI-SDUR predoctoral program (grant 2023-FISDU-00320) of the Secretariat for Universities and Research of the Ministry of Research and Universities of the Government of Catalonia and the European Social Fund Plus.
+      </p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p style="margin:0;">
+        WinG-HMR &bull; Image Processing Group (<a href="https://github.com/imatge-upc" target="_blank" rel="noopener">imatge-upc</a>), Universitat Polit&egrave;cnica de Catalunya (UPC).
+      </p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-label="Full resolution figure">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script src="static/js/main.js"></script>
+  <script type="module" src="static/js/viewer3d.js"></script>
+</body>
+</html>
