@@ -768,95 +768,46 @@ a:hover {
   border-radius: 999px;
 }
 
-/* Full-Width Video Slider (Reprojected Meshes) */
-.video-slider {
-  position: relative;
-  width: 100%;
-}
-
-.slider-viewport {
-  background: #0f172a;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow-lg);
+/* Unified Scene Stage (Reprojected + 3D Comparison) */
+.scene-stage {
+  background: var(--bg-subtle);
   border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
 }
 
-.slider-slide {
-  display: none;
+.reproj-stage {
+  position: relative;
+  background: #0f172a;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-md);
+  margin-bottom: 18px;
 }
 
-.slider-slide.active {
-  display: block;
-}
-
-.slider-slide video {
+.reproj-stage video {
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: contain;
   background: #000;
 }
 
-.slider-arrow {
+.stage-pill {
   position: absolute;
-  top: calc(50% - 22px);
-  transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(15, 23, 42, 0.72);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  backdrop-filter: blur(6px);
-  transition: all 0.16s ease;
-  z-index: 5;
-}
-
-.slider-arrow:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  transform: translateY(-50%) scale(1.06);
-}
-
-.slider-arrow svg {
-  width: 22px;
-  height: 22px;
-}
-
-.slider-prev {
-  left: 16px;
-}
-
-.slider-next {
-  right: 16px;
-}
-
-.slider-dots {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.slider-dot {
-  width: 10px;
-  height: 10px;
+  top: 14px;
+  left: 14px;
+  padding: 5px 12px;
   border-radius: 999px;
-  border: none;
-  background: var(--border-strong);
-  cursor: pointer;
-  padding: 0;
-  transition: all 0.18s ease;
-}
-
-.slider-dot.active {
-  width: 28px;
-  background: var(--accent);
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(8px);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  z-index: 3;
 }
 
 /* Method Section */

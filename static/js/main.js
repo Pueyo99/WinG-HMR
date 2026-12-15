@@ -97,7 +97,7 @@ function initSyncedComparisons() {
         }
       });
       if (playPauseBtn) {
-        playPauseBtn.textContent = play ? 'Pause All' : 'Play All';
+        playPauseBtn.textContent = play ? 'Pause 3D' : 'Play 3D';
       }
     };
 
