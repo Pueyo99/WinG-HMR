@@ -70,20 +70,48 @@ function initTabs() {
   });
 }
 
-/* Synchronized playback for 3D side-by-side method comparisons */
+/* Synchronized playback for Reprojected + 3D side-by-side method comparisons */
 function initSyncedComparisons() {
+  const fmt = (sec) => {
+    const s = Math.max(0, Math.floor(sec || 0));
+    return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+  };
+
   document.querySelectorAll('.sync-comparison-wrapper').forEach((wrapper) => {
     const videos = Array.from(wrapper.querySelectorAll('video'));
     const playPauseBtn = wrapper.querySelector('[data-sync-action="toggle"]');
     const restartBtn = wrapper.querySelector('[data-sync-action="restart"]');
+    const scrubber = wrapper.querySelector('[data-sync-scrubber]');
+    const timeEl = wrapper.querySelector('[data-sync-time]');
     const speedBtns = wrapper.querySelectorAll('[data-sync-speed]');
+    const reprojStage = wrapper.querySelector('.reproj-stage');
+    const overlayToggleBtn = wrapper.querySelector('[data-overlay-toggle]');
+    const overlayLabel = wrapper.querySelector('[data-overlay-label]');
 
     if (!videos.length) return;
+    const master = videos[0];
+    let scrubbing = false;
+
+    if (overlayToggleBtn && reprojStage) {
+      overlayToggleBtn.addEventListener('click', () => {
+        const showing = reprojStage.classList.toggle('show-overlay');
+        overlayToggleBtn.textContent = showing ? 'Hide Reprojection' : 'Overlay Reprojection';
+        if (overlayLabel) {
+          overlayLabel.textContent = showing ? 'Reprojected \u00b7 WinG-HMR' : 'Input Video';
+        }
+      });
+    }
+
+    const getDuration = () => {
+      const durs = videos.map((v) => v.duration).filter((d) => Number.isFinite(d) && d > 0);
+      return durs.length ? Math.min(...durs) : (master.duration || 10);
+    };
 
     const syncAll = (time) => {
       videos.forEach((v) => {
-        if (Math.abs(v.currentTime - time) > 0.12) {
-          v.currentTime = time;
+        const clamped = Number.isFinite(v.duration) ? Math.min(time, Math.max(0, v.duration - 0.02)) : time;
+        if (Math.abs(v.currentTime - clamped) > 0.12) {
+          v.currentTime = clamped;
         }
       });
     };
@@ -97,14 +125,47 @@ function initSyncedComparisons() {
         }
       });
       if (playPauseBtn) {
-        playPauseBtn.textContent = play ? 'Pause 3D' : 'Play 3D';
+        playPauseBtn.textContent = play ? 'Pause All' : 'Play All';
       }
     };
 
+    // Keep scrubber, timestamp, and follower videos locked to master
+    master.addEventListener('timeupdate', () => {
+      const dur = getDuration();
+      if (!Number.isFinite(dur) || dur <= 0) return;
+      if (master.currentTime >= dur - 0.05 && !master.paused) {
+        videos.forEach((v) => { v.currentTime = 0; });
+      }
+      if (!scrubbing && scrubber) {
+        scrubber.value = String(Math.round((master.currentTime / dur) * 1000));
+      }
+      if (timeEl) {
+        timeEl.textContent = `${fmt(master.currentTime)} / ${fmt(dur)}`;
+      }
+      if (!master.paused) {
+        syncAll(master.currentTime);
+      }
+    });
+
+    if (scrubber) {
+      scrubber.addEventListener('pointerdown', () => { scrubbing = true; });
+      scrubber.addEventListener('pointerup', () => { scrubbing = false; });
+      scrubber.addEventListener('input', () => {
+        const dur = getDuration();
+        const target = (parseFloat(scrubber.value) / 1000) * dur;
+        videos.forEach((v) => {
+          v.currentTime = Number.isFinite(v.duration) ? Math.min(target, Math.max(0, v.duration - 0.02)) : target;
+        });
+        if (timeEl) {
+          timeEl.textContent = `${fmt(target)} / ${fmt(dur)}`;
+        }
+      });
+    }
+
     if (playPauseBtn) {
       playPauseBtn.addEventListener('click', () => {
-        const isPaused = videos[0].paused;
-        if (isPaused) syncAll(videos[0].currentTime);
+        const isPaused = master.paused;
+        if (isPaused) syncAll(master.currentTime);
         setPlaying(isPaused);
       });
     }

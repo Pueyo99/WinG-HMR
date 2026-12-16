@@ -242,9 +242,9 @@
         </div>
       </div>
 
-      <!-- 2. Unified Reprojected & 3D Comparisons -->
+      <!-- 2. Unified 3D Comparison (Synced Input/Reprojection Toggle + 3D Methods) -->
       <div id="comparisons" class="qual-block">
-        <h3 class="subsection-title">Reprojected &amp; 3D Comparisons</h3>
+        <h3 class="subsection-title">3D Comparison</h3>
 
         <div class="tabs" data-tab-group="scene-comp">
           <button class="tab-btn active" data-tab-target="scene-doncic">Basketball</button>
@@ -252,96 +252,104 @@
         </div>
 
         <!-- Scene 1: Basketball -->
-        <div id="scene-doncic" class="tab-panel active scene-stage" data-tab-panel="scene-comp">
+        <div id="scene-doncic" class="tab-panel active scene-stage sync-comparison-wrapper" data-tab-panel="scene-comp">
           <div class="reproj-stage">
-            <span class="stage-pill">Reprojected &middot; WinG-HMR</span>
-            <video controls loop muted playsinline preload="metadata">
+            <span class="stage-pill" data-overlay-label>Input Video</span>
+            <button class="stage-toggle-btn" type="button" data-overlay-toggle>Overlay Reprojection</button>
+            <video class="stage-video stage-input" autoplay loop muted playsinline preload="metadata">
+              <source src="static/videos/doncic_input.mp4" type="video/mp4" />
+            </video>
+            <video class="stage-video stage-overlay" autoplay loop muted playsinline preload="metadata">
               <source src="static/videos/doncic_overlay.mp4" type="video/mp4" />
             </video>
           </div>
 
-          <div class="sync-comparison-wrapper">
-            <div class="sync-toolbar sync-toolbar-centered">
-              <div class="sync-controls">
-                <button class="ctrl-btn" data-sync-action="toggle">Pause 3D</button>
-                <button class="ctrl-btn" data-sync-action="restart">Restart</button>
-                <button class="ctrl-btn" data-sync-speed="0.5">0.5&times;</button>
-                <button class="ctrl-btn active" data-sync-speed="1">1&times;</button>
+          <div class="sync-toolbar sync-toolbar-centered">
+            <div class="sync-controls">
+              <button class="ctrl-btn" data-sync-action="toggle">Pause All</button>
+              <button class="ctrl-btn" data-sync-action="restart">Restart</button>
+              <input class="sync-scrubber" data-sync-scrubber type="range" min="0" max="1000" value="0" aria-label="Timeline" />
+              <span class="sync-time" data-sync-time>0:00 / 0:10</span>
+              <button class="ctrl-btn" data-sync-speed="0.5">0.5&times;</button>
+              <button class="ctrl-btn active" data-sync-speed="1">1&times;</button>
+            </div>
+          </div>
+
+          <div class="comparison-grid">
+            <div class="comparison-card ours">
+              <video autoplay loop muted playsinline preload="metadata">
+                <source src="static/videos/doncic_ours.mp4" type="video/mp4" />
+              </video>
+              <div class="comparison-label">
+                <span>WinG-HMR (Ours)</span>
               </div>
             </div>
-
-            <div class="comparison-grid">
-              <div class="comparison-card ours">
-                <video autoplay loop muted playsinline preload="metadata">
-                  <source src="static/videos/doncic_ours.mp4" type="video/mp4" />
-                </video>
-                <div class="comparison-label">
-                  <span>WinG-HMR (Ours)</span>
-                </div>
+            <div class="comparison-card">
+              <video autoplay loop muted playsinline preload="metadata">
+                <source src="static/videos/doncic_gv.mp4" type="video/mp4" />
+              </video>
+              <div class="comparison-label">
+                <span>GVHMR</span>
               </div>
-              <div class="comparison-card">
-                <video autoplay loop muted playsinline preload="metadata">
-                  <source src="static/videos/doncic_gv.mp4" type="video/mp4" />
-                </video>
-                <div class="comparison-label">
-                  <span>GVHMR</span>
-                </div>
-              </div>
-              <div class="comparison-card">
-                <video autoplay loop muted playsinline preload="metadata">
-                  <source src="static/videos/doncic_mhr.mp4" type="video/mp4" />
-                </video>
-                <div class="comparison-label">
-                  <span>Multi-HMR</span>
-                </div>
+            </div>
+            <div class="comparison-card">
+              <video autoplay loop muted playsinline preload="metadata">
+                <source src="static/videos/doncic_mhr.mp4" type="video/mp4" />
+              </video>
+              <div class="comparison-label">
+                <span>Multi-HMR</span>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Scene 2: Dance -->
-        <div id="scene-workers" class="tab-panel scene-stage" data-tab-panel="scene-comp">
+        <div id="scene-workers" class="tab-panel scene-stage sync-comparison-wrapper" data-tab-panel="scene-comp">
           <div class="reproj-stage">
-            <span class="stage-pill">Reprojected &middot; WinG-HMR</span>
-            <video controls loop muted playsinline preload="metadata">
+            <span class="stage-pill" data-overlay-label>Input Video</span>
+            <button class="stage-toggle-btn" type="button" data-overlay-toggle>Overlay Reprojection</button>
+            <video class="stage-video stage-input" loop muted playsinline preload="metadata">
+              <source src="static/videos/dance_input.mp4" type="video/mp4" />
+            </video>
+            <video class="stage-video stage-overlay" loop muted playsinline preload="metadata">
               <source src="static/videos/dance_overlay.mp4" type="video/mp4" />
             </video>
           </div>
 
-          <div class="sync-comparison-wrapper">
-            <div class="sync-toolbar sync-toolbar-centered">
-              <div class="sync-controls">
-                <button class="ctrl-btn" data-sync-action="toggle">Play 3D</button>
-                <button class="ctrl-btn" data-sync-action="restart">Restart</button>
-                <button class="ctrl-btn" data-sync-speed="0.5">0.5&times;</button>
-                <button class="ctrl-btn active" data-sync-speed="1">1&times;</button>
+          <div class="sync-toolbar sync-toolbar-centered">
+            <div class="sync-controls">
+              <button class="ctrl-btn" data-sync-action="toggle">Play All</button>
+              <button class="ctrl-btn" data-sync-action="restart">Restart</button>
+              <input class="sync-scrubber" data-sync-scrubber type="range" min="0" max="1000" value="0" aria-label="Timeline" />
+              <span class="sync-time" data-sync-time>0:00 / 0:11</span>
+              <button class="ctrl-btn" data-sync-speed="0.5">0.5&times;</button>
+              <button class="ctrl-btn active" data-sync-speed="1">1&times;</button>
+            </div>
+          </div>
+
+          <div class="comparison-grid">
+            <div class="comparison-card ours">
+              <video loop muted playsinline preload="metadata">
+                <source src="static/videos/workers_ours.mp4" type="video/mp4" />
+              </video>
+              <div class="comparison-label">
+                <span>WinG-HMR (Ours)</span>
               </div>
             </div>
-
-            <div class="comparison-grid">
-              <div class="comparison-card ours">
-                <video loop muted playsinline preload="metadata">
-                  <source src="static/videos/workers_ours.mp4" type="video/mp4" />
-                </video>
-                <div class="comparison-label">
-                  <span>WinG-HMR (Ours)</span>
-                </div>
+            <div class="comparison-card">
+              <video loop muted playsinline preload="metadata">
+                <source src="static/videos/workers_gv.mp4" type="video/mp4" />
+              </video>
+              <div class="comparison-label">
+                <span>GVHMR</span>
               </div>
-              <div class="comparison-card">
-                <video loop muted playsinline preload="metadata">
-                  <source src="static/videos/workers_gv.mp4" type="video/mp4" />
-                </video>
-                <div class="comparison-label">
-                  <span>GVHMR</span>
-                </div>
-              </div>
-              <div class="comparison-card">
-                <video loop muted playsinline preload="metadata">
-                  <source src="static/videos/workers_mhr.mp4" type="video/mp4" />
-                </video>
-                <div class="comparison-label">
-                  <span>Multi-HMR</span>
-                </div>
+            </div>
+            <div class="comparison-card">
+              <video loop muted playsinline preload="metadata">
+                <source src="static/videos/workers_mhr.mp4" type="video/mp4" />
+              </video>
+              <div class="comparison-label">
+                <span>Multi-HMR</span>
               </div>
             </div>
           </div>
