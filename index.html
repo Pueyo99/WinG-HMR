@@ -91,8 +91,6 @@
             <button class="v3d-pill-btn" data-v3d-cam="side" type="button">Side</button>
             <button class="v3d-pill-btn" data-v3d-cam="top" type="button">Top</button>
           </div>
-          <span class="v3d-sep"></span>
-          <button class="v3d-pill-btn active" data-v3d="pip" type="button" title="Toggle input video">Video</button>
         </div>
       </div>
 
@@ -152,7 +150,7 @@
         <h2 class="section-title">Overview</h2>
       </div>
       <div class="video-frame">
-        <video controls preload="metadata" playsinline>
+        <video controls preload="metadata" playsinline poster="static/images/overview_poster.jpg">
           <source src="static/videos/overview.mp4" type="video/mp4" />
           Your browser does not support HTML5 video.
         </video>
@@ -253,9 +251,11 @@
 
         <!-- Scene 1: Basketball -->
         <div id="scene-doncic" class="tab-panel active scene-stage sync-comparison-wrapper" data-tab-panel="scene-comp">
-          <div class="reproj-stage">
-            <span class="stage-pill" data-overlay-label>Input Video</span>
-            <button class="stage-toggle-btn" type="button" data-overlay-toggle>Overlay Reprojection</button>
+          <div class="reproj-stage show-overlay">
+            <div class="stage-segmented" role="group" aria-label="Toggle input video and mesh overlay">
+              <button class="seg-btn" type="button" data-overlay-mode="input">Input Video</button>
+              <button class="seg-btn active" type="button" data-overlay-mode="overlay">Mesh Overlay</button>
+            </div>
             <video class="stage-video stage-input" autoplay loop muted playsinline preload="metadata">
               <source src="static/videos/doncic_input.mp4" type="video/mp4" />
             </video>
@@ -305,9 +305,11 @@
 
         <!-- Scene 2: Dance -->
         <div id="scene-workers" class="tab-panel scene-stage sync-comparison-wrapper" data-tab-panel="scene-comp">
-          <div class="reproj-stage">
-            <span class="stage-pill" data-overlay-label>Input Video</span>
-            <button class="stage-toggle-btn" type="button" data-overlay-toggle>Overlay Reprojection</button>
+          <div class="reproj-stage show-overlay">
+            <div class="stage-segmented" role="group" aria-label="Toggle input video and mesh overlay">
+              <button class="seg-btn" type="button" data-overlay-mode="input">Input Video</button>
+              <button class="seg-btn active" type="button" data-overlay-mode="overlay">Mesh Overlay</button>
+            </div>
             <video class="stage-video stage-input" loop muted playsinline preload="metadata">
               <source src="static/videos/dance_input.mp4" type="video/mp4" />
             </video>

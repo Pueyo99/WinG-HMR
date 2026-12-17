@@ -85,20 +85,21 @@ function initSyncedComparisons() {
     const timeEl = wrapper.querySelector('[data-sync-time]');
     const speedBtns = wrapper.querySelectorAll('[data-sync-speed]');
     const reprojStage = wrapper.querySelector('.reproj-stage');
-    const overlayToggleBtn = wrapper.querySelector('[data-overlay-toggle]');
-    const overlayLabel = wrapper.querySelector('[data-overlay-label]');
+    const modeBtns = Array.from(wrapper.querySelectorAll('[data-overlay-mode]'));
 
     if (!videos.length) return;
     const master = videos[0];
     let scrubbing = false;
 
-    if (overlayToggleBtn && reprojStage) {
-      overlayToggleBtn.addEventListener('click', () => {
-        const showing = reprojStage.classList.toggle('show-overlay');
-        overlayToggleBtn.textContent = showing ? 'Hide Reprojection' : 'Overlay Reprojection';
-        if (overlayLabel) {
-          overlayLabel.textContent = showing ? 'Reprojected \u00b7 WinG-HMR' : 'Input Video';
-        }
+    if (modeBtns.length && reprojStage) {
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isOverlay = btn.getAttribute('data-overlay-mode') === 'overlay';
+          reprojStage.classList.toggle('show-overlay', isOverlay);
+          modeBtns.forEach((b) =>
+            b.classList.toggle('active', b === btn)
+          );
+        });
       });
     }
 

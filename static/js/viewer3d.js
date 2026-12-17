@@ -63,7 +63,6 @@ async function initHeroViewer3D() {
   const scrubber = root.querySelector('[data-v3d="scrubber"]');
   const timeEl = root.querySelector('[data-v3d="time"]');
   const speedBtn = root.querySelector('[data-v3d="speed"]');
-  const pipToggleBtn = root.querySelector('[data-v3d="pip"]');
   const presetBtns = Array.from(root.querySelectorAll('[data-v3d-cam]'));
 
   // Renderer
@@ -247,13 +246,6 @@ async function initHeroViewer3D() {
       speed = speed === 1.0 ? 0.5 : 1.0;
       speedBtn.textContent = `${speed}\u00d7`;
       if (pipVideo) pipVideo.playbackRate = speed;
-    });
-  }
-
-  if (pipToggleBtn && pipWrap) {
-    pipToggleBtn.addEventListener('click', () => {
-      const hidden = pipWrap.classList.toggle('hidden');
-      pipToggleBtn.classList.toggle('active', !hidden);
     });
   }
 
