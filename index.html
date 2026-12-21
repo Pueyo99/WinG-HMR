@@ -250,20 +250,7 @@
         </div>
 
         <!-- Scene 1: Basketball -->
-        <div id="scene-doncic" class="tab-panel active scene-stage sync-comparison-wrapper" data-tab-panel="scene-comp">
-          <div class="reproj-stage show-overlay">
-            <div class="stage-segmented" role="group" aria-label="Toggle input video and mesh overlay">
-              <button class="seg-btn" type="button" data-overlay-mode="input">Input Video</button>
-              <button class="seg-btn active" type="button" data-overlay-mode="overlay">Mesh Overlay</button>
-            </div>
-            <video class="stage-video stage-input" autoplay loop muted playsinline preload="metadata">
-              <source src="static/videos/doncic_input.mp4" type="video/mp4" />
-            </video>
-            <video class="stage-video stage-overlay" autoplay loop muted playsinline preload="metadata">
-              <source src="static/videos/doncic_overlay.mp4" type="video/mp4" />
-            </video>
-          </div>
-
+        <div id="scene-doncic" class="tab-panel active scene-stage sync-comparison-wrapper show-overlay" data-tab-panel="scene-comp">
           <div class="sync-toolbar sync-toolbar-centered">
             <div class="sync-controls">
               <button class="ctrl-btn" data-sync-action="toggle">Pause All</button>
@@ -272,86 +259,177 @@
               <span class="sync-time" data-sync-time>0:00 / 0:10</span>
               <button class="ctrl-btn" data-sync-speed="0.5">0.5&times;</button>
               <button class="ctrl-btn active" data-sync-speed="1">1&times;</button>
+              <span class="sync-divider" aria-hidden="true"></span>
+              <div class="toolbar-segmented" role="group" aria-label="Toggle 2D video overlay">
+                <button class="tseg-btn active" type="button" data-overlay-mode="overlay">Mesh Overlay</button>
+                <button class="tseg-btn" type="button" data-overlay-mode="input">Input Video</button>
+              </div>
+              <span class="sync-divider" aria-hidden="true"></span>
+              <div class="comp-cam-group" role="group" aria-label="Linked 3D camera views">
+                <button class="ctrl-btn active" type="button" data-comp-cam="elevated">Elevated</button>
+                <button class="ctrl-btn" type="button" data-comp-cam="front">Front</button>
+                <button class="ctrl-btn" type="button" data-comp-cam="side">Side</button>
+                <button class="ctrl-btn" type="button" data-comp-cam="top">Top</button>
+              </div>
             </div>
           </div>
 
-          <div class="comparison-grid">
-            <div class="comparison-card ours">
-              <video autoplay loop muted playsinline preload="metadata">
-                <source src="static/videos/doncic_ours.mp4" type="video/mp4" />
-              </video>
-              <div class="comparison-label">
+          <div class="comparison-grid has-focus" data-comp-scene="doncic">
+            <div class="comparison-card ours is-focused" data-comp-card="ours">
+              <div class="comp-v3d-stage" data-comp-method="ours">
+                <div class="comp-v3d-canvas"></div>
+                <div class="comp-v3d-loading"><span class="v3d-spinner"></span><span>Loading 3D&hellip;</span></div>
+                <div class="comp-v3d-hint">Drag any 3D view to orbit all 3</div>
+                <div class="comp-v3d-pip">
+                  <video class="pip-video pip-overlay" autoplay loop muted playsinline preload="metadata">
+                    <source src="static/videos/doncic_overlay.mp4" type="video/mp4" />
+                  </video>
+                  <video class="pip-video pip-input" autoplay loop muted playsinline preload="metadata">
+                    <source src="static/videos/doncic_input.mp4" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+              <div class="comparison-label comp-card-trigger" role="button" tabindex="0" aria-expanded="true">
                 <span>WinG-HMR (Ours)</span>
+                <span class="comp-expand-pill" data-expand-label>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  <span class="expand-text">Show All 3</span>
+                </span>
               </div>
             </div>
-            <div class="comparison-card">
-              <video autoplay loop muted playsinline preload="metadata">
-                <source src="static/videos/doncic_gv.mp4" type="video/mp4" />
-              </video>
-              <div class="comparison-label">
+            <div class="comparison-card" data-comp-card="gv">
+              <div class="comp-v3d-stage" data-comp-method="gv">
+                <div class="comp-v3d-canvas"></div>
+                <div class="comp-v3d-loading"><span class="v3d-spinner"></span><span>Loading 3D&hellip;</span></div>
+                <div class="comp-v3d-pip">
+                  <video class="pip-video pip-overlay" autoplay loop muted playsinline preload="metadata">
+                    <source src="static/videos/doncic_overlay_gv.mp4" type="video/mp4" />
+                  </video>
+                  <video class="pip-video pip-input" autoplay loop muted playsinline preload="metadata">
+                    <source src="static/videos/doncic_input.mp4" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+              <div class="comparison-label comp-card-trigger" role="button" tabindex="0" aria-expanded="false">
                 <span>GVHMR</span>
+                <span class="comp-expand-pill" data-expand-label>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  <span class="expand-text">Focus</span>
+                </span>
               </div>
             </div>
-            <div class="comparison-card">
-              <video autoplay loop muted playsinline preload="metadata">
-                <source src="static/videos/doncic_mhr.mp4" type="video/mp4" />
-              </video>
-              <div class="comparison-label">
+            <div class="comparison-card" data-comp-card="mhr">
+              <div class="comp-v3d-stage" data-comp-method="mhr">
+                <div class="comp-v3d-canvas"></div>
+                <div class="comp-v3d-loading"><span class="v3d-spinner"></span><span>Loading 3D&hellip;</span></div>
+                <div class="comp-v3d-pip">
+                  <video class="pip-video pip-overlay" autoplay loop muted playsinline preload="metadata">
+                    <source src="static/videos/doncic_overlay_mhr.mp4" type="video/mp4" />
+                  </video>
+                  <video class="pip-video pip-input" autoplay loop muted playsinline preload="metadata">
+                    <source src="static/videos/doncic_input.mp4" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+              <div class="comparison-label comp-card-trigger" role="button" tabindex="0" aria-expanded="false">
                 <span>Multi-HMR</span>
+                <span class="comp-expand-pill" data-expand-label>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  <span class="expand-text">Focus</span>
+                </span>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Scene 2: Dance -->
-        <div id="scene-workers" class="tab-panel scene-stage sync-comparison-wrapper" data-tab-panel="scene-comp">
-          <div class="reproj-stage show-overlay">
-            <div class="stage-segmented" role="group" aria-label="Toggle input video and mesh overlay">
-              <button class="seg-btn" type="button" data-overlay-mode="input">Input Video</button>
-              <button class="seg-btn active" type="button" data-overlay-mode="overlay">Mesh Overlay</button>
-            </div>
-            <video class="stage-video stage-input" loop muted playsinline preload="metadata">
-              <source src="static/videos/dance_input.mp4" type="video/mp4" />
-            </video>
-            <video class="stage-video stage-overlay" loop muted playsinline preload="metadata">
-              <source src="static/videos/dance_overlay.mp4" type="video/mp4" />
-            </video>
-          </div>
-
+        <div id="scene-workers" class="tab-panel scene-stage sync-comparison-wrapper show-overlay" data-tab-panel="scene-comp">
           <div class="sync-toolbar sync-toolbar-centered">
             <div class="sync-controls">
-              <button class="ctrl-btn" data-sync-action="toggle">Play All</button>
+              <button class="ctrl-btn" data-sync-action="toggle">Pause All</button>
               <button class="ctrl-btn" data-sync-action="restart">Restart</button>
               <input class="sync-scrubber" data-sync-scrubber type="range" min="0" max="1000" value="0" aria-label="Timeline" />
               <span class="sync-time" data-sync-time>0:00 / 0:11</span>
               <button class="ctrl-btn" data-sync-speed="0.5">0.5&times;</button>
               <button class="ctrl-btn active" data-sync-speed="1">1&times;</button>
+              <span class="sync-divider" aria-hidden="true"></span>
+              <div class="toolbar-segmented" role="group" aria-label="Toggle 2D video overlay">
+                <button class="tseg-btn active" type="button" data-overlay-mode="overlay">Mesh Overlay</button>
+                <button class="tseg-btn" type="button" data-overlay-mode="input">Input Video</button>
+              </div>
+              <span class="sync-divider" aria-hidden="true"></span>
+              <div class="comp-cam-group" role="group" aria-label="Linked 3D camera views">
+                <button class="ctrl-btn active" type="button" data-comp-cam="elevated">Elevated</button>
+                <button class="ctrl-btn" type="button" data-comp-cam="front">Front</button>
+                <button class="ctrl-btn" type="button" data-comp-cam="side">Side</button>
+                <button class="ctrl-btn" type="button" data-comp-cam="top">Top</button>
+              </div>
             </div>
           </div>
 
-          <div class="comparison-grid">
-            <div class="comparison-card ours">
-              <video loop muted playsinline preload="metadata">
-                <source src="static/videos/workers_ours.mp4" type="video/mp4" />
-              </video>
-              <div class="comparison-label">
+          <div class="comparison-grid has-focus" data-comp-scene="workers">
+            <div class="comparison-card ours is-focused" data-comp-card="ours">
+              <div class="comp-v3d-stage" data-comp-method="ours">
+                <div class="comp-v3d-canvas"></div>
+                <div class="comp-v3d-loading"><span class="v3d-spinner"></span><span>Loading 3D&hellip;</span></div>
+                <div class="comp-v3d-hint">Drag any 3D view to orbit all 3</div>
+                <div class="comp-v3d-pip">
+                  <video class="pip-video pip-overlay" loop muted playsinline preload="none">
+                    <source src="static/videos/dance_overlay.mp4" type="video/mp4" />
+                  </video>
+                  <video class="pip-video pip-input" loop muted playsinline preload="none">
+                    <source src="static/videos/dance_input.mp4" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+              <div class="comparison-label comp-card-trigger" role="button" tabindex="0" aria-expanded="true">
                 <span>WinG-HMR (Ours)</span>
+                <span class="comp-expand-pill" data-expand-label>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  <span class="expand-text">Show All 3</span>
+                </span>
               </div>
             </div>
-            <div class="comparison-card">
-              <video loop muted playsinline preload="metadata">
-                <source src="static/videos/workers_gv.mp4" type="video/mp4" />
-              </video>
-              <div class="comparison-label">
+            <div class="comparison-card" data-comp-card="gv">
+              <div class="comp-v3d-stage" data-comp-method="gv">
+                <div class="comp-v3d-canvas"></div>
+                <div class="comp-v3d-loading"><span class="v3d-spinner"></span><span>Loading 3D&hellip;</span></div>
+                <div class="comp-v3d-pip">
+                  <video class="pip-video pip-overlay" loop muted playsinline preload="none">
+                    <source src="static/videos/dance_overlay_gv.mp4" type="video/mp4" />
+                  </video>
+                  <video class="pip-video pip-input" loop muted playsinline preload="none">
+                    <source src="static/videos/dance_input.mp4" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+              <div class="comparison-label comp-card-trigger" role="button" tabindex="0" aria-expanded="false">
                 <span>GVHMR</span>
+                <span class="comp-expand-pill" data-expand-label>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  <span class="expand-text">Focus</span>
+                </span>
               </div>
             </div>
-            <div class="comparison-card">
-              <video loop muted playsinline preload="metadata">
-                <source src="static/videos/workers_mhr.mp4" type="video/mp4" />
-              </video>
-              <div class="comparison-label">
+            <div class="comparison-card" data-comp-card="mhr">
+              <div class="comp-v3d-stage" data-comp-method="mhr">
+                <div class="comp-v3d-canvas"></div>
+                <div class="comp-v3d-loading"><span class="v3d-spinner"></span><span>Loading 3D&hellip;</span></div>
+                <div class="comp-v3d-pip">
+                  <video class="pip-video pip-overlay" loop muted playsinline preload="none">
+                    <source src="static/videos/dance_overlay_mhr.mp4" type="video/mp4" />
+                  </video>
+                  <video class="pip-video pip-input" loop muted playsinline preload="none">
+                    <source src="static/videos/dance_input.mp4" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+              <div class="comparison-label comp-card-trigger" role="button" tabindex="0" aria-expanded="false">
                 <span>Multi-HMR</span>
+                <span class="comp-expand-pill" data-expand-label>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  <span class="expand-text">Focus</span>
+                </span>
               </div>
             </div>
           </div>

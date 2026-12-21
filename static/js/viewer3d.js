@@ -395,4 +395,363 @@ async function initHeroViewer3D() {
   await loadScene('pool');
 }
 
-document.addEventListener('DOMContentLoaded', initHeroViewer3D);
+/* ============================================================================
+ * Linked 3-Way Interactive 3D Comparison Viewers (WinG-HMR vs GVHMR vs Multi-HMR)
+ * ============================================================================ */
+const COMP_SCENES = {
+  doncic: {
+    presets: {
+      elevated: { pos: [-0.98, 5.71, 14.16], target: [0.0, 0.9, 0.0] },
+      front: { pos: [0.0, 1.8, 12.5], target: [0, 0.9, 0] },
+      side: { pos: [11.5, 2.4, 2.2], target: [0, 0.9, 0] },
+      top: { pos: [0.0, 14.0, 2.5], target: [0, 0.5, 0] },
+    },
+    gridSize: 28,
+    shadowExtent: 9.0,
+    methods: {
+      ours: { meta: 'static/3d/doncic_ours.json', bin: 'static/3d/doncic_ours.bin.gz' },
+      gv: { meta: 'static/3d/doncic_gv.json', bin: 'static/3d/doncic_gv.bin.gz' },
+      mhr: { meta: 'static/3d/doncic_mhr.json', bin: 'static/3d/doncic_mhr.bin.gz' },
+    },
+  },
+  workers: {
+    presets: {
+      elevated: { pos: [2.8, 2.6, 6.8], target: [0, 0.9, 0] },
+      front: { pos: [0.0, 1.5, 7.2], target: [0, 0.9, 0] },
+      side: { pos: [7.0, 1.8, 1.8], target: [0, 0.9, 0] },
+      top: { pos: [0.0, 9.0, 2.2], target: [0, 0.5, 0] },
+    },
+    gridSize: 24,
+    shadowExtent: 7.0,
+    methods: {
+      ours: { meta: 'static/3d/workers_ours.json', bin: 'static/3d/workers_ours.bin.gz' },
+      gv: { meta: 'static/3d/workers_gv.json', bin: 'static/3d/workers_gv.bin.gz' },
+      mhr: { meta: 'static/3d/workers_mhr.json', bin: 'static/3d/workers_mhr.bin.gz' },
+    },
+  },
+};
+
+function createComparisonPane(stageEl, sceneCfg) {
+  const canvasHost = stageEl.querySelector('.comp-v3d-canvas');
+  const loadingEl = stageEl.querySelector('.comp-v3d-loading');
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false,
+    powerPreference: 'high-performance',
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.98;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  canvasHost.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xffffff);
+  scene.fog = new THREE.Fog(0xffffff, 22, 65);
+
+  const initPreset = sceneCfg.presets.elevated;
+  const camera = new THREE.PerspectiveCamera(38, 4 / 3, 0.1, 180);
+  camera.position.set(...initPreset.pos);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.target.set(...initPreset.target);
+  controls.minDistance = 2.0;
+  controls.maxDistance = 32.0;
+  controls.maxPolarAngle = Math.PI / 2 - 0.02;
+  controls.update();
+
+  // Studio 3-point lighting matching hero viewer
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xdbe4ef, 0.85);
+  hemiLight.position.set(0, 14, 0);
+  scene.add(hemiLight);
+
+  const keyLight = new THREE.DirectionalLight(0xfffdf9, 1.2);
+  keyLight.position.set(5.5, 10.5, 6.5);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 36;
+  const d = sceneCfg.shadowExtent || 8.0;
+  keyLight.shadow.camera.left = -d;
+  keyLight.shadow.camera.right = d;
+  keyLight.shadow.camera.top = d;
+  keyLight.shadow.camera.bottom = -d;
+  keyLight.shadow.bias = -0.0005;
+  keyLight.shadow.radius = 3.0;
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xeef5ff, 0.55);
+  fillLight.position.set(-7.0, 5.0, 3.5);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight(0xffffff, 0.4);
+  rimLight.position.set(0.0, 6.0, -8.0);
+  scene.add(rimLight);
+
+  // Studio ground plane + crisp light grid
+  const shadowPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(56, 56),
+    new THREE.ShadowMaterial({ opacity: 0.15 })
+  );
+  shadowPlane.rotation.x = -Math.PI / 2;
+  shadowPlane.position.y = 0.0;
+  shadowPlane.receiveShadow = true;
+  scene.add(shadowPlane);
+
+  const gridSize = sceneCfg.gridSize || 26;
+  const grid = new THREE.GridHelper(gridSize, gridSize, 0xcbd5e1, 0xe2e8f0);
+  grid.position.y = 0.001;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.6;
+  scene.add(grid);
+
+  const resize = () => {
+    const w = canvasHost.clientWidth;
+    const h = canvasHost.clientHeight;
+    if (!w || !h) return;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  };
+  resize();
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvasHost);
+
+  let meta = null;
+  let allPos = null;
+  let meshes = [];
+  let lastFrameIdx = -1;
+
+  const applyFrame = (frameIdx) => {
+    if (!meta || !allPos || frameIdx === lastFrameIdx) return;
+    lastFrameIdx = frameIdx;
+    const { P, L, V, scale, visible } = meta;
+    const invScale = 1.0 / scale;
+    const strideFrame = V * 3;
+    const stridePerson = L * strideFrame;
+
+    for (let p = 0; p < P; p++) {
+      const isVis = !visible || Boolean(visible[p][frameIdx]);
+      meshes[p].visible = isVis;
+      if (!isVis) continue;
+
+      const geo = meshes[p].geometry;
+      const posAttr = geo.getAttribute('position');
+      const arr = posAttr.array;
+      const base = p * stridePerson + frameIdx * strideFrame;
+      for (let i = 0; i < strideFrame; i++) {
+        arr[i] = allPos[base + i] * invScale;
+      }
+      posAttr.needsUpdate = true;
+      geo.computeVertexNormals();
+    }
+  };
+
+  async function loadTrack(cfg) {
+    try {
+      const [metaResp, binResp] = await Promise.all([fetch(cfg.meta), fetch(cfg.bin)]);
+      if (!metaResp.ok || !binResp.ok) {
+        throw new Error(`Failed to fetch ${cfg.bin}`);
+      }
+      meta = await metaResp.json();
+      const gzBuf = await binResp.arrayBuffer();
+      const rawBuf = await decompressGzip(gzBuf);
+
+      const { P, L, V, F } = meta;
+      const facesBytes = F * 3 * 2;
+      const faces = new Uint16Array(rawBuf, 0, F * 3);
+      const deltas = new Int16Array(rawBuf, facesBytes, P * L * V * 3);
+
+      const strideFrame = V * 3;
+      const stridePerson = L * strideFrame;
+      for (let p = 0; p < P; p++) {
+        const pOff = p * stridePerson;
+        for (let l = 1; l < L; l++) {
+          const cur = pOff + l * strideFrame;
+          const prev = cur - strideFrame;
+          for (let i = 0; i < strideFrame; i++) {
+            deltas[cur + i] = deltas[prev + i] + deltas[cur + i];
+          }
+        }
+      }
+      allPos = deltas;
+
+      const indexAttr = new THREE.BufferAttribute(new Uint16Array(faces), 1);
+      for (let p = 0; p < P; p++) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(V * 3), 3));
+        geo.setIndex(indexAttr);
+
+        const hex = MATTE_PALETTE[p % MATTE_PALETTE.length];
+        const mat = new THREE.MeshStandardMaterial({
+          color: new THREE.Color(hex),
+          roughness: 0.78,
+          metalness: 0.0,
+        });
+
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+        meshes.push(mesh);
+      }
+
+      lastFrameIdx = -1;
+      applyFrame(0);
+      if (loadingEl) loadingEl.classList.add('hidden');
+    } catch (err) {
+      console.error('Comparison 3D error:', err);
+      if (loadingEl) loadingEl.innerHTML = '<span>Failed to load 3D</span>';
+    }
+  }
+
+  return {
+    camera,
+    controls,
+    resize,
+    loadTrack,
+    setTime(sec) {
+      if (!meta || !allPos) return;
+      const f = Math.min(Math.max(Math.floor((sec || 0) * meta.fps), 0), meta.L - 1);
+      applyFrame(f);
+    },
+    render() {
+      controls.update();
+      renderer.render(scene, camera);
+    },
+  };
+}
+
+function initComparisonViewers3D() {
+  document.querySelectorAll('.comparison-grid[data-comp-scene]').forEach((gridEl) => {
+    const sceneKey = gridEl.getAttribute('data-comp-scene');
+    const sceneCfg = COMP_SCENES[sceneKey];
+    const wrapper = gridEl.closest('.sync-comparison-wrapper');
+    if (!sceneCfg || !wrapper) return;
+
+    const masterVideo = wrapper.querySelector('video.pip-overlay') || wrapper.querySelector('video');
+    const camBtns = Array.from(wrapper.querySelectorAll('[data-comp-cam]'));
+    const hintEl = gridEl.querySelector('.comp-v3d-hint');
+
+    let initialized = false;
+    let panes = [];
+    let camAnim = null;
+    let isSyncingCam = false;
+
+    const initGroup = () => {
+      if (initialized) return;
+      initialized = true;
+
+      const stageEls = Array.from(gridEl.querySelectorAll('.comp-v3d-stage[data-comp-method]'));
+      panes = stageEls.map((stageEl) => {
+        const methodKey = stageEl.getAttribute('data-comp-method');
+        const pane = createComparisonPane(stageEl, sceneCfg);
+        pane.loadTrack(sceneCfg.methods[methodKey]);
+        return pane;
+      });
+
+      // Link OrbitControls across all 3 panes
+      panes.forEach((src) => {
+        src.controls.addEventListener('start', () => {
+          camAnim = null;
+          if (hintEl) hintEl.classList.add('hidden');
+        });
+        src.controls.addEventListener('change', () => {
+          if (isSyncingCam) return;
+          isSyncingCam = true;
+          panes.forEach((dst) => {
+            if (dst === src) return;
+            dst.camera.position.copy(src.camera.position);
+            dst.controls.target.copy(src.controls.target);
+            dst.controls.update();
+          });
+          isSyncingCam = false;
+        });
+      });
+
+      // Camera preset buttons animate all 3 panes together
+      camBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const presetKey = btn.getAttribute('data-comp-cam');
+          const p = sceneCfg.presets[presetKey];
+          if (!p || !panes.length) return;
+          camAnim = {
+            t: 0,
+            dur: 0.5,
+            fromPos: panes[0].camera.position.clone(),
+            toPos: new THREE.Vector3(...p.pos),
+            fromTgt: panes[0].controls.target.clone(),
+            toTgt: new THREE.Vector3(...p.target),
+          };
+          camBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      let prevNow = performance.now();
+      const loop = (now) => {
+        requestAnimationFrame(loop);
+        const dt = Math.min((now - prevNow) / 1000, 0.1);
+        prevNow = now;
+
+        // Skip rendering while tab is hidden
+        if (!wrapper.classList.contains('active')) return;
+
+        if (camAnim && panes.length) {
+          camAnim.t += dt / camAnim.dur;
+          const k = Math.min(camAnim.t, 1);
+          const ease = 1 - Math.pow(1 - k, 3);
+          isSyncingCam = true;
+          panes.forEach((pane) => {
+            pane.camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, ease);
+            pane.controls.target.lerpVectors(camAnim.fromTgt, camAnim.toTgt, ease);
+          });
+          isSyncingCam = false;
+          if (k >= 1) camAnim = null;
+        }
+
+        const t = masterVideo ? masterVideo.currentTime : 0;
+        for (let i = 0; i < panes.length; i++) {
+          panes[i].setTime(t);
+          panes[i].render();
+        }
+      };
+      requestAnimationFrame(loop);
+    };
+
+    // Lazy-init: Basketball when scrolled near viewport; Dance when its tab becomes active
+    if (wrapper.classList.contains('active')) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            initGroup();
+          }
+        },
+        { rootMargin: '350px 0px' }
+      );
+      io.observe(wrapper);
+    }
+
+    // Also watch tab activation for Dance (or resize on re-activation)
+    const mo = new MutationObserver(() => {
+      if (wrapper.classList.contains('active')) {
+        if (!initialized) {
+          initGroup();
+        } else {
+          panes.forEach((p) => p.resize());
+        }
+      }
+    });
+    mo.observe(wrapper, { attributes: true, attributeFilter: ['class'] });
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  initHeroViewer3D();
+  initComparisonViewers3D();
+});

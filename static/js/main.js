@@ -60,9 +60,19 @@ function initTabs() {
             const isTarget = panel.id === targetId;
             panel.classList.toggle('active', isTarget);
 
-            // Pause videos in hidden panels so audio/playback stays clean
+            // Pause videos in hidden panels; autoplay newly shown comparison panel
             if (!isTarget) {
               panel.querySelectorAll('video').forEach((v) => v.pause());
+            } else if (panel.classList.contains('sync-comparison-wrapper')) {
+              panel.querySelectorAll('video').forEach((v) => {
+                if (v.preload === 'none') {
+                  v.preload = 'metadata';
+                  v.load();
+                }
+                v.play().catch(() => {});
+              });
+              const toggleBtn = panel.querySelector('[data-sync-action="toggle"]');
+              if (toggleBtn) toggleBtn.textContent = 'Pause All';
             }
           });
       });
@@ -70,12 +80,15 @@ function initTabs() {
   });
 }
 
-/* Synchronized playback for Reprojected + 3D side-by-side method comparisons */
+/* Synchronized playback + click-to-expand focus mode for 3D Comparison */
 function initSyncedComparisons() {
   const fmt = (sec) => {
     const s = Math.max(0, Math.floor(sec || 0));
     return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
   };
+
+  const EXPAND_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+  const COLLAPSE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
 
   document.querySelectorAll('.sync-comparison-wrapper').forEach((wrapper) => {
     const videos = Array.from(wrapper.querySelectorAll('video'));
@@ -84,22 +97,75 @@ function initSyncedComparisons() {
     const scrubber = wrapper.querySelector('[data-sync-scrubber]');
     const timeEl = wrapper.querySelector('[data-sync-time]');
     const speedBtns = wrapper.querySelectorAll('[data-sync-speed]');
-    const reprojStage = wrapper.querySelector('.reproj-stage');
     const modeBtns = Array.from(wrapper.querySelectorAll('[data-overlay-mode]'));
+    const grid = wrapper.querySelector('.comparison-grid');
+    const cards = Array.from(wrapper.querySelectorAll('.comparison-card[data-comp-card]'));
 
     if (!videos.length) return;
     const master = videos[0];
     let scrubbing = false;
 
-    if (modeBtns.length && reprojStage) {
+    if (modeBtns.length) {
       modeBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           const isOverlay = btn.getAttribute('data-overlay-mode') === 'overlay';
-          reprojStage.classList.toggle('show-overlay', isOverlay);
+          wrapper.classList.toggle('show-overlay', isOverlay);
           modeBtns.forEach((b) =>
             b.classList.toggle('active', b === btn)
           );
         });
+      });
+    }
+
+    // Click-to-expand focus mode on method cards
+    if (grid && cards.length) {
+      let focusedCard = cards.find((c) => c.classList.contains('is-focused')) || null;
+
+      const updateFocusUI = () => {
+        grid.classList.toggle('has-focus', Boolean(focusedCard));
+        cards.forEach((card) => {
+          const isFoc = card === focusedCard;
+          card.classList.toggle('is-focused', isFoc);
+          const trigger = card.querySelector('.comp-card-trigger');
+          const pill = card.querySelector('[data-expand-label]');
+          if (trigger) trigger.setAttribute('aria-expanded', String(isFoc));
+          if (pill) {
+            if (isFoc) {
+              pill.innerHTML = `${COLLAPSE_ICON}<span class="expand-text">Show All 3</span>`;
+            } else if (focusedCard) {
+              pill.innerHTML = `${EXPAND_ICON}<span class="expand-text">Focus</span>`;
+            } else {
+              pill.innerHTML = `${EXPAND_ICON}<span class="expand-text">Expand</span>`;
+            }
+          }
+        });
+      };
+
+      const toggleCardFocus = (card) => {
+        focusedCard = focusedCard === card ? null : card;
+        updateFocusUI();
+        if (focusedCard) {
+          focusedCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      };
+
+      cards.forEach((card) => {
+        const trigger = card.querySelector('.comp-card-trigger');
+        if (!trigger) return;
+        trigger.addEventListener('click', () => toggleCardFocus(card));
+        trigger.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCardFocus(card);
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && focusedCard && wrapper.classList.contains('active')) {
+          focusedCard = null;
+          updateFocusUI();
+        }
       });
     }
 
